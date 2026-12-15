@@ -62,10 +62,6 @@ object Differ : BuildableContainer {
         }
         if (cached != null) {
             HTSLReborn.LOGGER.info("Diffing {} from the cached import", ImportCache.key(container))
-            if (container.context == ImportContext.DEFAULT && !MenuUtils.isActionContainerOpen()) {
-                ToastUtils.skippingClosedContainer(container.context)
-                return emptyList()
-            }
             val builder = OperationBuilder()
             builder.apply {
                 enterContext(container)

@@ -39,10 +39,10 @@ object Importer: BuildableContainer {
     override fun build(container: ScriptContainer?, exportFrom: Int, path: Path?): List<Operation> {
         if (container == null) return emptyList()
         val builder = OperationBuilder()
-        if (container.context == ImportContext.DEFAULT && !MenuUtils.isActionContainerOpen()) {
-            ToastUtils.skippingClosedContainer(container.context)
-            return emptyList()
-        }
+//        if (container.context == ImportContext.DEFAULT && !MenuUtils.isActionContainerOpen()) {
+//            ToastUtils.skippingClosedContainer(container.context)
+//            return emptyList()
+//        }
         builder.apply {
             enterContext(container)
             +CountActions
@@ -52,9 +52,6 @@ object Importer: BuildableContainer {
     }
 
     fun buildResume(container: ScriptContainer, checkpoint: Checkpoint, baseCount: Int): List<Operation> {
-        if (container.context == ImportContext.DEFAULT && !MenuUtils.isActionContainerOpen()) {
-            error(TextUtils.translate("htslreborn.error.open_import_container"))
-        }
         val all = build(container)
         val start = all.indexOf(checkpoint)
         if (start < 0) error("Checkpoint $checkpoint not found in regenerated queue")
@@ -66,7 +63,7 @@ object Importer: BuildableContainer {
             for (i in 0 until path.size - 1 step 2) {
                 val action = path[i]
                 val property = path[i + 1]
-                +GotoPage(action / ACTION_SLOTS.size)
+                +GotoPage((action / ACTION_SLOTS.size) + 1)
                 +OpenMenu(NameExact("Action Settings"), slot = ACTION_SLOTS[action % ACTION_SLOTS.size])
                 +Click(ACTION_SLOTS[property])
                 +OpenMenu(NameExact("Edit Actions"))

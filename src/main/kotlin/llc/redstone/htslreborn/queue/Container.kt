@@ -3,11 +3,13 @@ package llc.redstone.htslreborn.queue
 import llc.redstone.htslreborn.data.ImportContext
 import llc.redstone.htslreborn.data.ScriptContainer
 import llc.redstone.htslreborn.queue.Operation.*
+import llc.redstone.htslreborn.utils.MenuUtils
 import llc.redstone.htslreborn.utils.PredicateUtils.NameMatch.NameContains
 import llc.redstone.htslreborn.utils.PredicateUtils.NameMatch.NameExact
 
 object Container {
     fun OperationBuilder.enterContext(container: ScriptContainer) {
+        if (container.context == ImportContext.DEFAULT && MenuUtils.isActionContainerOpen()) return
         when (container.context) {
             ImportContext.FUNCTION -> {
                 +OpenOrCreate(
@@ -69,6 +71,10 @@ object Container {
                 +OpenMenu(NameContains("Edit Elements"))
                 +Click(container.target.trigger?.toIntOrNull() ?: throw IllegalStateException("Custom menu container has no trigger"))
                 +OpenMenu(NameContains("Edit Actions"))
+            }
+
+            ImportContext.DEFAULT -> {
+                +PromptOpenContainer(container.context.name ?: "unnamed container") //TODO: make names meaningful, likely after region entry/exit actions are specific
             }
 
             else -> {}

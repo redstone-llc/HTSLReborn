@@ -13,6 +13,7 @@ import llc.redstone.htslreborn.queue.importer.ImportSession
 import llc.redstone.htslreborn.queue.importer.Importer
 import llc.redstone.htslreborn.ui.working.ContainerQueueEntry
 import llc.redstone.htslreborn.ui.working.WorkingWidget
+import llc.redstone.htslreborn.utils.MenuUtils
 import llc.redstone.htslreborn.utils.TextUtils
 import llc.redstone.htslreborn.utils.ToastUtils
 import net.minecraft.sounds.SoundEvents
@@ -56,6 +57,9 @@ object Queue {
     var paused = false
         private set
 
+    var prompting = false
+        private set
+
     var session: ResumableSession? = null
 
     val isActive get() = !paused && (current != null || queue.isNotEmpty() || executing)
@@ -66,6 +70,12 @@ object Queue {
         Progress.onPaused()
         HTSLReborn.LOGGER.info("Queue paused: {}", session?.describe())
         return true
+    }
+
+    fun prompt() {
+        if (!isActive) return
+        prompting = true
+        HTSLReborn.LOGGER.info("Queue prompt: {}", session?.describe())
     }
 
     fun resume() {
@@ -107,6 +117,8 @@ object Queue {
     }
 
     fun onTick() {
+        if (prompting && !MenuUtils.isActionContainerOpen()) return
+        else prompting = false
         if (executing || paused) return
 
         if (session == null) {

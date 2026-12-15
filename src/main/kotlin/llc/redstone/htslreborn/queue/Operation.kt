@@ -162,6 +162,14 @@ sealed interface Operation {
         }
     }
 
+    data class PromptOpenContainer(val containerName: String) : Operation {
+        override suspend fun execute(mc: Minecraft): Status {
+            ToastUtils.promptOpenContainer(containerName)
+            Queue.prompt()
+            return Success
+        }
+    }
+
     data object NextPage : Operation {
         override suspend fun execute(mc: Minecraft): Status {
             if (MenuUtils.nextPage()) {
