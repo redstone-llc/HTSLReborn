@@ -89,6 +89,7 @@ object Differ : BuildableContainer {
         val diff = JAVERS.compare(oldActions, newActions)
         if (HTSLConfig.data.debugMode) HTSLReborn.LOGGER.info("Diffing actions: ${diff.prettyPrint()}")
         val changes = diff.getChangesByType(ListChange::class.java).getOrNull(0)?.changes?.reversed() ?: return emptyList()
+        val indexMutations = mutableListOf<(Int) -> Int>()
 
         var newIndex = oldActions.size - 1
         val sim = oldActions.toMutableList()
@@ -97,7 +98,14 @@ object Differ : BuildableContainer {
         val builder = OperationBuilder()
         builder.apply {
             for (change in changes) {
-                val index = change.index
+                var index = change.index
+                if (!(change is ValueAdded && !relocations.any { it.anchor === change })) {
+                    for (mutation in indexMutations) {
+                        index = mutation.invoke(index)
+                    }
+                }
+                println(change.toString())
+                println(index)
                 if (relocations.any { it.partner === change }) continue
                 +Operation.OpenMenu(NameContains("Actions"), checkIfOpened = true)
 
@@ -108,6 +116,13 @@ object Differ : BuildableContainer {
                         val dest = relocation.toIndex.coerceIn(0, sim.lastIndex)
                         if (HTSLConfig.data.debugMode) {
                             HTSLReborn.LOGGER.info("Moving action '{}' from {} to {}", relocation.origin, liveFrom, dest)
+                        }
+                        indexMutations.add { num ->
+                            when (num) {
+                                in dest..<liveFrom -> num + 1
+                                in liveFrom..<dest -> num - 1
+                                else -> num
+                            }
                         }
                         moveListEntry(liveFrom, dest, NameContains("Actions"))
                         if (liveFrom != dest) {
@@ -129,8 +144,8 @@ object Differ : BuildableContainer {
                     } else {
                         val (page, slot) = MenuUtils.getSlotAndPage(newIndex)
                         val (indexPage, indexSlot) = MenuUtils.getSlotAndPage(index)
-                        +Operation.GotoPage(page)
                         handleActions(listOf(action))
+                        +Operation.GotoPage(page)
                         +Operation.OpenMenu(NameContains("Actions"))
                         var counter = 0
                         var (currentPage, currentSlot) = MenuUtils.getSlotAndPage(newIndex)
@@ -143,13 +158,23 @@ object Differ : BuildableContainer {
                             currentSlot = newSlot
                             +Operation.GotoPage(currentPage)
                         }
+                        indexMutations.add { num ->
+                            if (num >= index) num + 1
+                            else num
+                        }
                     }
                 }
 
                 fun handleRemove() {
                     val (page, slot) = MenuUtils.getSlotAndPage(index)
                     newIndex -= 1
-                    if (index in sim.indices) sim.removeAt(index)
+                    if (index in sim.indices) {
+                        sim.removeAt(index)
+                        indexMutations.add { num ->
+                            if (num > index) num - 1
+                            else num
+                        }
+                    }
                     +Operation.GotoPage(page)
                     +Operation.Click(ACTION_SLOTS[slot], 1)
                     +Operation.OpenMenu(NameContains("Actions"))
@@ -188,35 +213,19 @@ object Differ : BuildableContainer {
     fun handleConditions(oldActions: List<Condition>, newActions: List<Condition>): List<Operation> {
         val diff = JAVERS.compare(oldActions, newActions)
         val changes = diff.getChangesByType(ListChange::class.java).getOrNull(0)?.changes?.reversed() ?: return emptyList()
+        val indexMutations = mutableListOf<(Int) -> Int>()
 
         var newIndex = oldActions.size - 1
         val sim = oldActions.toMutableList()
-        val relocations = relocationsFor(changes, oldActions)
 
         val builder = OperationBuilder()
         builder.apply {
             for (change in changes) {
-                val index = change.index
-                if (relocations.any { it.partner === change }) continue
-                +Operation.OpenMenu(NameExact("Edit Conditions"), checkIfOpened = true)
-
-                val relocation = relocations.find { it.anchor === change }
-                if (relocation != null) {
-                    val liveFrom = sim.indexOfFirst { it === relocation.origin }
-                    if (liveFrom >= 0) {
-                        val dest = relocation.toIndex.coerceIn(0, sim.lastIndex)
-                        if (HTSLConfig.data.debugMode) {
-                            HTSLReborn.LOGGER.info("Moving condition '{}' from {} to {}", relocation.origin, liveFrom, dest)
-                        }
-                        moveListEntry(liveFrom, dest, NameExact("Edit Conditions"))
-                        if (liveFrom != dest) {
-                            val item = sim.removeAt(liveFrom)
-                            sim.add(dest, item)
-                        }
-                        continue
-                    }
-                    relocations.remove(relocation)
+                var index = change.index
+                for (mutation in indexMutations) {
+                    index = mutation.invoke(index)
                 }
+                +Operation.OpenMenu(NameExact("Edit Conditions"), checkIfOpened = true)
 
                 fun handleAdd(action: Condition) {
                     newIndex += 1
@@ -228,8 +237,8 @@ object Differ : BuildableContainer {
                     } else {
                         val (page, slot) = MenuUtils.getSlotAndPage(newIndex)
                         val (indexPage, indexSlot) = MenuUtils.getSlotAndPage(index)
-                        +Operation.GotoPage(page)
                         handleConditions(listOf(action))
+                        +Operation.GotoPage(page)
                         +Operation.OpenMenu(NameExact("Edit Conditions"))
                         var counter = 0
                         var (currentPage, currentSlot) = MenuUtils.getSlotAndPage(newIndex)
@@ -242,13 +251,23 @@ object Differ : BuildableContainer {
                             currentSlot = newSlot
                             +Operation.GotoPage(currentPage)
                         }
+                        indexMutations.add { num ->
+                            if (num >= index) num + 1
+                            else num
+                        }
                     }
                 }
 
                 fun handleRemove() {
                     val (page, slot) = MenuUtils.getSlotAndPage(index)
                     newIndex -= 1
-                    if (index in sim.indices) sim.removeAt(index)
+                    if (index in sim.indices) {
+                        sim.removeAt(index)
+                        indexMutations.add { num ->
+                            if (num > index) num - 1
+                            else num
+                        }
+                    }
                     +Operation.GotoPage(page)
                     +Operation.Click(ACTION_SLOTS[slot], 1)
                     +Operation.OpenMenu(NameExact("Edit Conditions"))
