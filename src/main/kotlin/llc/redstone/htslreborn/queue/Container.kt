@@ -30,7 +30,7 @@ object Container {
             ImportContext.COMMAND -> {
                 +OpenOrCreate(
                     container.target.name ?: throw IllegalStateException("Command container has no target name"),
-                    "customcommands edit ",
+                    "customcommands actions ",
                     "customcommands create ${container.target.name}",
                     NameContains("Actions: ")
                 )
@@ -74,7 +74,7 @@ object Container {
             }
 
             ImportContext.DEFAULT -> {
-                +PromptOpenContainer(container.context.name ?: "unnamed container") //TODO: make names meaningful, likely after region entry/exit actions are specific
+                +PromptOpenContainer(container.target.name ?: "unnamed container") //TODO: make names meaningful, likely after region entry/exit actions are specific
             }
 
             else -> {}

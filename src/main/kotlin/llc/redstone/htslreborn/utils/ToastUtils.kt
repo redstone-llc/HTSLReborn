@@ -90,7 +90,7 @@ object ToastUtils {
             Component.translatable("htslreborn.toast.prompt_open_container").withStyle(ChatFormatting.YELLOW),
             Component.translatable(
                 "htslreborn.toast.prompt_open_container.description",
-                Component.literal(containerName)
+                Component.literal(containerName).withStyle(ChatFormatting.YELLOW)
             ).withStyle(ChatFormatting.GRAY)
         )
     }
