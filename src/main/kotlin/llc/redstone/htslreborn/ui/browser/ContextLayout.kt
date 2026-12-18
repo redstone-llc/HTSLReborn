@@ -21,7 +21,7 @@ class ContextLayout(
     data class ContextEntry(val context: ImportContext?, val target: ContextTarget?)
 
     private fun visiblePaths(): List<ContextEntry> {
-        if (BrowsingWidget.openContext == ImportContext.CUSTOMMENU || BrowsingWidget.openContext == ImportContext.NPC || BrowsingWidget.openContext == ImportContext.REGION) {
+        if (BrowsingWidget.openContext == ImportContext.CUSTOMMENU || BrowsingWidget.openContext == ImportContext.NPC) {
             return listOf()
         }
         val entries = if (BrowsingWidget.openContext != null) {

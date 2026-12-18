@@ -31,6 +31,8 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import java.nio.file.Path
+import java.util.Locale
+import java.util.Locale.getDefault
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
@@ -44,6 +46,8 @@ class BrowsingWidget(x: Int, y: Int) :
 
         val ACTIVE = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/browser/active.png")
         val INACTIVE = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/browser/inactive.png")
+        val SMALL_ACTIVE = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/browser/small_active.png")
+        val SMALL_INACTIVE = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/browser/small_inactive.png")
 
         val COMMAND = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/icon/command.png")
         val EVENT = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/icon/event.png")
@@ -83,6 +87,18 @@ class BrowsingWidget(x: Int, y: Int) :
             contextText.isNotBlank() -> Component.literal(contextText)
             MenuUtils.isActionContainerOpen() -> Component.translatable("htslreborn.browser.current_container")
             else -> Component.translatable("htslreborn.browser.not_set")
+        }
+
+        fun leftTriggerLabel(): Component = when (openContext) {
+            ImportContext.REGION -> Component.translatable("htslreborn.browser.entry_actions")
+            ImportContext.NPC -> Component.translatable("htslreborn.browser.left_click")
+            else -> Component.literal("")
+        }
+
+        fun rightTriggerLabel(): Component = when (openContext) {
+            ImportContext.REGION -> Component.translatable("htslreborn.browser.exit_actions")
+            ImportContext.NPC -> Component.translatable("htslreborn.browser.right_click")
+            else -> Component.literal("")
         }
 
         fun fillSearch(text: String) {
@@ -163,6 +179,14 @@ class BrowsingWidget(x: Int, y: Int) :
         return when (HTSLScreen.browsingType) {
             HTSLScreen.BrowsingType.IMPORT_LEFT, HTSLScreen.BrowsingType.EXPORT_LEFT -> true
             HTSLScreen.BrowsingType.IMPORT_RIGHT, HTSLScreen.BrowsingType.EXPORT_RIGHT -> false
+            else -> false
+        }
+    }
+
+    fun isLeftTrigger(): Boolean {
+        return when (HTSLScreen.triggerType) {
+            HTSLScreen.TriggerType.ENTRY_ACTIONS, HTSLScreen.TriggerType.LEFT_CLICK -> true
+            HTSLScreen.TriggerType.EXIT_ACTIONS, HTSLScreen.TriggerType.RIGHT_CLICK -> false
             else -> false
         }
     }
@@ -480,7 +504,7 @@ class BrowsingWidget(x: Int, y: Int) :
         scrollHeight = scroll.scrollAmount()
 
         if (scroll == contextScroll &&
-            openContext == ImportContext.CUSTOMMENU || openContext == ImportContext.NPC || openContext == ImportContext.REGION
+            openContext == ImportContext.CUSTOMMENU || openContext == ImportContext.NPC
         ) {
             guiGraphics.text(
                 MC.font,
@@ -500,6 +524,62 @@ class BrowsingWidget(x: Int, y: Int) :
             if (box.isMouseOver(mouseX.toDouble(), mouseY.toDouble())) {
                 CursorManager.setIBeamCursor()
             }
+        }
+
+        if (scroll == contextScroll && (openContext == ImportContext.REGION || openContext == ImportContext.NPC)) {
+            val rightTrigger = !isLeftTrigger()
+            guiGraphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                if (rightTrigger) SMALL_INACTIVE else SMALL_ACTIVE,
+                x + 137,
+                y + 37,
+                0.0f,
+                0.0f,
+                38,
+                13,
+                38,
+                13,
+                if (rightTrigger && mouseX in x + 137..x + 137 + 38 && mouseY in y + 37..y + 37 + 13) 0xFFCCCCCD.toInt() else 0xFFFFFFFF.toInt()
+            )
+            if (rightTrigger && mouseX in x + 137..x + 137 + 38 && mouseY in y + 37..y + 37 + 13) {
+                CursorManager.setHandCursor()
+            }
+            guiGraphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                if (rightTrigger) SMALL_ACTIVE else SMALL_INACTIVE,
+                x + 177,
+                y + 37,
+                0.0f,
+                0.0f,
+                38,
+                13,
+                38,
+                13,
+                if (!rightTrigger && mouseX in x + 177..x + 177 + 38 && mouseY in y + 37..y + 37 + 13) 0xFFCCCCCD.toInt() else 0xFFFFFFFF.toInt()
+            )
+            if (!rightTrigger && mouseX in x + 177..x + 177 + 38 && mouseY in y + 37..y + 37 + 13) {
+                CursorManager.setHandCursor()
+            }
+
+            guiGraphics.drawEllipsis(
+                MC.font,
+                leftTriggerLabel(),
+                x + 140,
+                y + 40,
+                36,
+                if (rightTrigger && mouseX in x + 137..x + 137 + 38 && mouseY in y + 37..y + 37 + 13) 0xFF333333.toInt() else 0xFF3F3F3F.toInt(),
+                false
+            )
+
+            guiGraphics.drawEllipsis(
+                MC.font,
+                rightTriggerLabel(),
+                x + 180,
+                y + 40,
+                36,
+                if (!rightTrigger && mouseX in x + 177..x + 177 + 38 && mouseY in y + 37..y + 37 + 13) 0xFF333333.toInt() else 0xFF3F3F3F.toInt(),
+                false
+            )
         }
     }
 
@@ -539,6 +619,11 @@ class BrowsingWidget(x: Int, y: Int) :
 
     override fun mouseClicked(event: MouseButtonEvent, doubled: Boolean): Boolean {
         val left = isLeftBrowsing()
+        val scroll = if (isImporting()) {
+            if (left) fileScroll else contextScroll
+        } else {
+            if (left) contextScroll else fileScroll
+        }
 
         if (!left && event.x.toInt() in x + 9..x + 9 + 97 && event.y.toInt() in y + 19..y + 19 + 13) {
             HTSLScreen.browsingType = when (HTSLScreen.browsingType) {
@@ -564,6 +649,29 @@ class BrowsingWidget(x: Int, y: Int) :
                 MC.player?.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
             }
             return true
+        } else if (scroll == contextScroll && (openContext == ImportContext.REGION || openContext == ImportContext.NPC)) {
+            val rightTrigger = !isLeftTrigger()
+            if (rightTrigger && event.x.toInt() in x + 137..x + 137 + 38 && event.y.toInt() in y + 37..y + 37 + 13) {
+                HTSLScreen.triggerType = when (HTSLScreen.triggerType) {
+                    HTSLScreen.TriggerType.EXIT_ACTIONS -> HTSLScreen.TriggerType.ENTRY_ACTIONS
+                    HTSLScreen.TriggerType.RIGHT_CLICK -> HTSLScreen.TriggerType.LEFT_CLICK
+                    else -> return false
+                }
+                MC.execute {
+                    MC.player?.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
+                }
+                return true
+            } else if (!rightTrigger && event.x.toInt() in x + 177..x + 177 + 38 && event.y.toInt() in y + 37..y + 37 + 13) {
+                HTSLScreen.triggerType = when (HTSLScreen.triggerType) {
+                    HTSLScreen.TriggerType.ENTRY_ACTIONS -> HTSLScreen.TriggerType.EXIT_ACTIONS
+                    HTSLScreen.TriggerType.LEFT_CLICK -> HTSLScreen.TriggerType.RIGHT_CLICK
+                    else -> return false
+                }
+                MC.execute {
+                    MC.player?.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
+                }
+                return true
+            }
         }
 
         if (searchBox?.mouseClicked(event, doubled) == true) {
@@ -579,6 +687,10 @@ class BrowsingWidget(x: Int, y: Int) :
                 if (event.x.toInt() in x + 145..x + 145 + 25 && event.y.toInt() in y + 201..y + 201 + 13) {
                     try {
                         val ast = HtslAstBuilder.parseFile(htslFile)
+                        if (openContext == ImportContext.REGION || openContext == ImportContext.NPC) {
+                            val trigger = HTSLScreen.triggerType?.name?.lowercase(getDefault())?.let { Component.translatable("htslreborn.trigger.$it") }?.string
+                            selectedContainer.target = ContextTarget(selectedContainer.target.name, trigger)
+                        }
                         Importer.process(ast, htslFile, selectedContainer.context, selectedContainer.target)
                         HTSLScreen.notBrowsing()
                         MC.execute {
@@ -653,11 +765,6 @@ class BrowsingWidget(x: Int, y: Int) :
             }
         }
 
-        val scroll = if (isImporting()) {
-            if (left) fileScroll else contextScroll
-        } else {
-            if (left) contextScroll else fileScroll
-        }
         return scroll?.mouseClicked(event, doubled) ?: false
     }
 

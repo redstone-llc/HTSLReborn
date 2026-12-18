@@ -104,8 +104,6 @@ object Differ : BuildableContainer {
                         index = mutation.invoke(index)
                     }
                 }
-                println(change.toString())
-                println(index)
                 if (relocations.any { it.partner === change }) continue
                 +Operation.OpenMenu(NameContains("Actions"), checkIfOpened = true)
 

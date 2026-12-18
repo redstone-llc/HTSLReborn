@@ -68,6 +68,15 @@
   "htslreborn.browser.script": "Script",
   "htslreborn.browser.folder": "Folder",
   "htslreborn.browser.wip": "Work in Progress",
+  "htslreborn.browser.entry_actions": "Entry",
+  "htslreborn.browser.exit_actions": "Exit",
+  "htslreborn.browser.left_click": "Left",
+  "htslreborn.browser.right_click": "Right",
+
+  "htslreborn.trigger.entry_actions": "Entry Actions",
+  "htslreborn.trigger.exit_actions": "Exit Actions",
+  "htslreborn.trigger.left_click": "Left Click",
+  "htslreborn.trigger.right_click": "Right Click",
 
   "htslreborn.context.default": "Current Container",
   "htslreborn.context.function": "Function",

@@ -39,10 +39,6 @@ object Importer: BuildableContainer {
     override fun build(container: ScriptContainer?, exportFrom: Int, path: Path?): List<Operation> {
         if (container == null) return emptyList()
         val builder = OperationBuilder()
-//        if (container.context == ImportContext.DEFAULT && !MenuUtils.isActionContainerOpen()) {
-//            ToastUtils.skippingClosedContainer(container.context)
-//            return emptyList()
-//        }
         builder.apply {
             enterContext(container)
             +CountActions

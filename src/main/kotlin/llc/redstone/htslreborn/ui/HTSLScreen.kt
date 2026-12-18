@@ -49,6 +49,7 @@ class HTSLScreen : Screen(Component.translatable("htslreborn.screen.working")) {
 
         var isBrowsing = false
         var browsingType: BrowsingType? = BrowsingType.IMPORT_LEFT
+        var triggerType: TriggerType? = TriggerType.ENTRY_ACTIONS
 
         fun import() {
             if (isBrowsing && (browsingType == BrowsingType.EXPORT_RIGHT || browsingType == BrowsingType.EXPORT_LEFT)) {
@@ -197,5 +198,12 @@ class HTSLScreen : Screen(Component.translatable("htslreborn.screen.working")) {
         IMPORT_RIGHT,
         EXPORT_LEFT,
         EXPORT_RIGHT
+    }
+
+    enum class TriggerType {
+        ENTRY_ACTIONS,
+        EXIT_ACTIONS,
+        LEFT_CLICK,
+        RIGHT_CLICK
     }
 }
