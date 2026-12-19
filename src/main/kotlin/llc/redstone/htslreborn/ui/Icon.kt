@@ -18,6 +18,7 @@ data class Icon(
     val run: () -> Unit,
 ) {
     fun isHovered(mouseX: Int, mouseY: Int): Boolean {
+        if (disabled) return false
         return mouseX in x..<x + width && mouseY in y..<y + height
     }
 

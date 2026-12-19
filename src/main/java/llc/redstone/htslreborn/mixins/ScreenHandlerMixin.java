@@ -46,7 +46,7 @@ public abstract class ScreenHandlerMixin extends Screen implements HandledScreen
         }
         HTSLScreen.getINSTANCE().extractRenderState(graphics, mouseX, mouseY, a);
         menuRendered = true;
-        if ((Queue.INSTANCE.isActive() && !HTSLConfig.INSTANCE.getData().getHideWorkingScreen()) || HTSLScreen.Companion.isBrowsing()) {
+        if (((Queue.INSTANCE.isActive() || Queue.INSTANCE.getPaused()) && !HTSLConfig.INSTANCE.getData().getHideWorkingScreen()) || HTSLScreen.Companion.isBrowsing()) {
             ci.cancel();
         }
     }
@@ -55,7 +55,7 @@ public abstract class ScreenHandlerMixin extends Screen implements HandledScreen
     public void htslreborn$mouseClicked(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
         if (!HTSLScreen.shouldBeVisible()) return;
         HTSLScreen.getINSTANCE().mouseClicked(click, doubled);
-        if (Queue.INSTANCE.isActive() || HTSLScreen.Companion.isBrowsing()) {
+        if ((Queue.INSTANCE.isActive() || Queue.INSTANCE.getPaused()) || HTSLScreen.Companion.isBrowsing()) {
             cir.setReturnValue(true);
         }
     }
@@ -74,7 +74,7 @@ public abstract class ScreenHandlerMixin extends Screen implements HandledScreen
             cir.setReturnValue(true);
         }
 
-        if (Queue.INSTANCE.isActive()) {
+        if ((Queue.INSTANCE.isActive() || Queue.INSTANCE.getPaused())) {
             cir.setReturnValue(true);
         }
     }

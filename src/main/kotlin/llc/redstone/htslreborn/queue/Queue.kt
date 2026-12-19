@@ -83,7 +83,7 @@ object Queue {
         val session = session ?: error(TextUtils.translate("htslreborn.error.nothing_to_resume"))
         val ops = session.buildResume()
 
-        clear(discardSession = false)
+        clear(discardSession = false, discardContainers = false)
         addAll(ops)
         paused = false
         this.session = session

@@ -44,7 +44,7 @@ class HTSLScreen : Screen(Component.translatable("htslreborn.screen.working")) {
 
         @JvmStatic
         fun shouldBeVisible(): Boolean {
-            return HousingUtils.isInHousing() && (Queue.isActive || housingTitles.any { title -> MC.screen?.title?.string?.contains(title) == true } || MC.screen is InventoryScreen/* || MC.screen is CreativeModeInventoryScreen*/)
+            return HousingUtils.isInHousing() && ((Queue.isActive || Queue.paused) || housingTitles.any { title -> MC.screen?.title?.string?.contains(title) == true } || MC.screen is InventoryScreen/* || MC.screen is CreativeModeInventoryScreen*/)
         }
 
         var isBrowsing = false
@@ -93,26 +93,27 @@ class HTSLScreen : Screen(Component.translatable("htslreborn.screen.working")) {
         super.init()
         val accessor = MC.screen as? HandledScreenAccessor ?: return
         val menuSize = getMenuHeight()
-        val menuTop = if (Queue.isActive || isBrowsing) (this.height - menuSize) / 2 else accessor.getGuiTop()
+        val isWork = (Queue.isActive || Queue.paused)
+        val menuTop = if (isWork || isBrowsing) (this.height - menuSize) / 2 else accessor.getGuiTop()
 
         if (isBrowsing && widgets.find { it is BrowsingWidget } == null) {
             widgets.clear()
-            widgets.add(TopbarWidget((this.width - biggerImageWidth) / 2, menuTop - 19, wide = true, containersActive = !Queue.isActive))
+            widgets.add(TopbarWidget((this.width - biggerImageWidth) / 2, menuTop - 19, wide = true, containersActive = !isWork))
             widgets.add(BrowsingWidget((this.width - biggerImageWidth) / 2, (this.height - 222) / 2))
-            if (Queue.isActive) {
+            if (isWork) {
                 widgets.add(BottombarWidget((this.width - biggerImageWidth) / 2, (this.height - menuSize) / 2 + menuSize))
             }
             return
         }
-        if (Queue.isActive && !isBrowsing && widgets.find { it is WorkingWidget } == null) {
+        if (isWork && !isBrowsing && widgets.find { it is WorkingWidget } == null) {
             widgets.clear()
-            widgets.add(TopbarWidget((this.width - biggerImageWidth) / 2, menuTop - 19, wide = true, containersActive = !Queue.isActive))
+            widgets.add(TopbarWidget((this.width - biggerImageWidth) / 2, menuTop - 19, wide = true, containersActive = false))
             if (!HTSLConfig.data.hideWorkingScreen) widgets.add(WorkingWidget((this.width - biggerImageWidth) / 2, (this.height - 222) / 2))
             widgets.add(BottombarWidget((this.width - biggerImageWidth) / 2, (this.height - menuSize) / 2 + menuSize))
             return
         }
 
-        if (!Queue.isActive && !isBrowsing) {
+        if (!isWork && !isBrowsing) {
             if (widgets.size > 1) widgets.clear()
 
             widgets.add(TopbarWidget((this.width - imageWidth) / 2, menuTop - 19))
@@ -189,7 +190,7 @@ class HTSLScreen : Screen(Component.translatable("htslreborn.screen.working")) {
     }
 
     fun getMenuHeight(): Int {
-        if ((Queue.isActive ) || isBrowsing) return 222
+        if (Queue.isActive || Queue.paused || isBrowsing) return 222
         return 144
     }
 

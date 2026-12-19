@@ -16,17 +16,27 @@ class BottombarWidget(
     x: Int, y: Int
 ) : IconWidget(x, y, 223, 17, Component.translatable("htslreborn.working.bottombar")) {
     companion object {
-        val BACKGROUND = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/bottombar/bottombar.png")
+        val BACKGROUND_PLAY = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/bottombar/bottombar_play.png")
+        val BACKGROUND_PAUSE = Identifier.fromNamespaceAndPath("htslreborn", "textures/ui/bottombar/bottombar_pause.png")
         val MCFIVE_FONT = FontDescription.Resource(Identifier.fromNamespaceAndPath("htslreborn", "mc_five"))
         val WORKING_COMPONENT = Component.translatable("htslreborn.working.label").withStyle(Style.EMPTY.withFont(MCFIVE_FONT))
     }
 
     override val BACKGROUND: Identifier
-        get() = BottombarWidget.BACKGROUND
+        get() = when (Queue.paused) {
+            true -> BACKGROUND_PLAY
+            false -> BACKGROUND_PAUSE
+        }
 
     override val icons = listOf(
         Icon(208, 0, tooltip = Component.translatable("htslreborn.working.bottombar.clear")) {
             Queue.clear(true, discardContainers = true)
+        },
+        Icon(192, 0, disabled = Queue.paused, tooltip = Component.translatable("htslreborn.working.bottombar.pause")) {
+            Queue.pause()
+        },
+        Icon(192, 0, disabled = !Queue.paused, tooltip = Component.translatable("htslreborn.working.bottombar.resume")) {
+            Queue.resume()
         }
     )
 
@@ -56,7 +66,7 @@ class BottombarWidget(
         guiGraphics.text(
             MC.font,
             component,
-            x + 203 - textWidth,
+            x + 188 - textWidth,
             y + 6,
             0xFF808080.toInt(),
             false
@@ -87,11 +97,32 @@ class BottombarWidget(
         guiGraphics.text(
             MC.font,
             component,
-            x + 203 - textWidth,
+            x + 188 - textWidth,
             y + 6,
             0xFF355C16.toInt(),
             false
         )
         guiGraphics.disableScissor()
+
+        for (icon in icons) {
+            if (!icon.isHovered(mouseX - x, mouseY - y)) continue
+            if (icon.x > progressPixels.toInt()) continue
+            guiGraphics.enableScissor(icon.x + x, y, x + progressPixels.toInt(), y + 20)
+            guiGraphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                if (Queue.paused) BACKGROUND_PLAY else BACKGROUND_PAUSE,
+                x,
+                y,
+                0.0f,
+                0.0f,
+                width,
+                height,
+                width,
+                height,
+                0xFF4E8922.toInt()
+            )
+            guiGraphics.disableScissor()
+            break
+        }
     }
 }
